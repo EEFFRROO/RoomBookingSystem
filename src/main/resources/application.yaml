@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: Room Booking System
+  main:
+    allow-bean-definition-overriding: true
