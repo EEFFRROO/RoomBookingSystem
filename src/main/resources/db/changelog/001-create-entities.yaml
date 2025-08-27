@@ -8,8 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: bigint
-                  autoIncrement: true
+                  type: varchar
                   constraints:
                     primaryKey: true
               - column:
@@ -30,8 +29,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: bigint
-                  autoIncrement: true
+                  type: varchar
                   constraints:
                     primaryKey: true
               - column:
@@ -55,12 +53,11 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - createTable:
-            tableName: user
+            tableName: users
             columns:
               - column:
                   name: id
-                  type: bigint
-                  autoIncrement: true
+                  type: varchar
                   constraints:
                     primaryKey: true
               - column:
@@ -94,7 +91,7 @@ databaseChangeLog:
         - addForeignKeyConstraint:
             baseTableName: booking
             baseColumnNames: user_id
-            referencedTableName: user
+            referencedTableName: users
             referencedColumnNames: id
             constraintName: fk_booking_user
 
@@ -105,7 +102,7 @@ databaseChangeLog:
         - dropTable:
             tableName: booking
         - dropTable:
-            tableName: user
+            tableName: users
         - dropForeignKeyConstraint:
             constraintName: fk_booking_room
         - dropForeignKeyConstraint:

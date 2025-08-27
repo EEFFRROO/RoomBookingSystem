@@ -1,17 +1,41 @@
 package eeffrroo.room_booking_system.controller;
 
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import eeffrroo.room_booking_system.dto.request.CreateBookingRequest;
+import eeffrroo.room_booking_system.dto.response.BookingResponse;
+import eeffrroo.room_booking_system.entity.Booking;
+import eeffrroo.room_booking_system.service.BookingService;
+import jakarta.validation.Valid;
+import org.modelmapper.ModelMapper;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/bookings")
 public class BookingController {
+    private final BookingService bookingService;
+    private final ModelMapper modelMapper;
+
+    public BookingController(BookingService bookingService, ModelMapper modelMapper) {
+        this.bookingService = bookingService;
+        this.modelMapper = modelMapper;
+    }
 
     @PostMapping
-    void create() {}
+    BookingResponse create(@RequestBody @Valid CreateBookingRequest request) {
+        return toBookingResponse(
+                bookingService.create(
+                    request.getRoomId(),
+                    request.getUserId(),
+                    request.getStartDate(),
+                    request.getEndDate(),
+                    request.getParticipantsIds()
+                )
+        );
+    }
 
-    @PatchMapping("/$id/cancel")
+    @PatchMapping("/{id}/cancel")
     void cancel() {}
+
+    private BookingResponse toBookingResponse(Booking booking) {
+        return modelMapper.map(booking, BookingResponse.class);
+    }
 }

@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,13 +15,13 @@ public class Booking {
     private final String id = UUID.randomUUID().toString();
 
     @Setter
-    private Date startTime;
+    private LocalDateTime startTime;
 
     @Setter
-    private Date endTime;
+    private LocalDateTime endTime;
 
     @Setter
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "booking_participants",
             joinColumns = @JoinColumn(name = "booking_id"),

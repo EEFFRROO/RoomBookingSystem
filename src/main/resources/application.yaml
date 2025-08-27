@@ -3,3 +3,13 @@ spring:
     name: Room Booking System
   main:
     allow-bean-definition-overriding: true
+
+booking:
+  max-duration: 4h
+  work-start: "08:00"
+  work-end: "20:00"
+
+security:
+  jwt:
+    secret: "booking-secret-key"
+    expiration: 86400000 # 24 часа

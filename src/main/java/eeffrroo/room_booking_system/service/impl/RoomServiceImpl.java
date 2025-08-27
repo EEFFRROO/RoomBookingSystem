@@ -1,8 +1,22 @@
 package eeffrroo.room_booking_system.service.impl;
 
+import eeffrroo.room_booking_system.entity.Room;
+import eeffrroo.room_booking_system.repository.RoomRepository;
 import eeffrroo.room_booking_system.service.RoomService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class RoomServiceImpl implements RoomService {
+    private RoomRepository roomRepository;
+
+    public RoomServiceImpl(RoomRepository roomRepository) {
+        this.roomRepository = roomRepository;
+    }
+
+    @Override
+    public List<Room> listAvailable() {
+        return roomRepository.findAll();
+    }
 }
