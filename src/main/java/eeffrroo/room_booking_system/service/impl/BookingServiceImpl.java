@@ -53,4 +53,9 @@ public class BookingServiceImpl implements BookingService {
     public List<Booking> listBookedByIntervalOfRoom(String roomId, LocalDateTime startDate, LocalDateTime endDate) {
         return bookingRepository.findAllByIntervalAndRoomId(roomId, startDate, endDate);
     }
+
+    @Override
+    public void cancel(String bookingId) {
+        bookingRepository.deleteById(bookingId);
+    }
 }

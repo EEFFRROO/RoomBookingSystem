@@ -33,7 +33,9 @@ public class BookingController {
     }
 
     @PatchMapping("/{id}/cancel")
-    void cancel() {}
+    void cancel(@PathVariable String id) {
+        bookingService.cancel(id);
+    }
 
     private BookingResponse toBookingResponse(Booking booking) {
         return modelMapper.map(booking, BookingResponse.class);

@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:room_booking_system
+    url: jdbc:h2:file:./data/room_booking_system;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE
     username: user
     password: pass
     hikari:
@@ -17,3 +17,8 @@ spring:
     console:
       enabled: true
       path: /h2-console
+
+security:
+  jwt:
+    secret: "v3ry-s3cr3t-k3y-m1n-l3ngth-256-b1ts"
+    expiration: 86400000 # 24 часа

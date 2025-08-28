@@ -1,15 +1,17 @@
 package eeffrroo.room_booking_system.service.impl;
 
 import eeffrroo.room_booking_system.entity.Room;
+import eeffrroo.room_booking_system.repository.BookingRepository;
 import eeffrroo.room_booking_system.repository.RoomRepository;
 import eeffrroo.room_booking_system.service.RoomService;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class RoomServiceImpl implements RoomService {
-    private RoomRepository roomRepository;
+    private final RoomRepository roomRepository;
 
     public RoomServiceImpl(RoomRepository roomRepository) {
         this.roomRepository = roomRepository;
@@ -17,6 +19,6 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public List<Room> listAvailable() {
-        return roomRepository.findAll();
+        return roomRepository.listAvailableByTime(LocalDateTime.now());
     }
 }

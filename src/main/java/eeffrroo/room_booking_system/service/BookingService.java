@@ -17,4 +17,6 @@ public interface BookingService {
     );
 
     List<Booking> listBookedByIntervalOfRoom(String roomId, LocalDateTime startDate, LocalDateTime endDate);
+
+    void cancel(String bookingId);
 }
