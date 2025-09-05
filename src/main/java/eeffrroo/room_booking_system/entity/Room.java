@@ -9,7 +9,7 @@ import java.util.UUID;
 
 @Entity
 @Getter
-public class Room {
+public class Room implements EntityContract {
     @Id
     private final String id = UUID.randomUUID().toString();
 

@@ -9,6 +9,7 @@ import eeffrroo.room_booking_system.service.RoomService;
 import org.modelmapper.ModelMapper;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,6 +34,15 @@ public class RoomController {
     @GetMapping("/{id}/bookings")
     List<BookingDTO> history(@PathVariable String id) {
         return bookingService.listByRoomId(id).stream().map(this::bookingToDTO).collect(Collectors.toList());
+    }
+
+    // GET /rooms/{id}/calendar?date=2023-12-01
+    @GetMapping("/{id}/calendar?date={date}")
+    List<BookingDTO> calendar(@PathVariable String id, @PathVariable LocalDate date) {
+        return bookingService.listBookedByIntervalOfRoom(id, date.atStartOfDay(), date.atStartOfDay().plusDays(1))
+                .stream()
+                .map(this::bookingToDTO)
+                .collect(Collectors.toList());
     }
 
 //    @PostMapping

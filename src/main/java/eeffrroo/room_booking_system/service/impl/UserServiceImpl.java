@@ -9,7 +9,6 @@ import eeffrroo.room_booking_system.exception.UserNotFoundException;
 import eeffrroo.room_booking_system.repository.UserRepository;
 import eeffrroo.room_booking_system.service.JwtService;
 import eeffrroo.room_booking_system.service.UserService;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 

@@ -4,6 +4,7 @@ import eeffrroo.room_booking_system.entity.Room;
 import eeffrroo.room_booking_system.repository.BookingRepository;
 import eeffrroo.room_booking_system.repository.RoomRepository;
 import eeffrroo.room_booking_system.service.RoomService;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
+    @Cacheable("listAvailableRooms")
     public List<Room> listAvailable() {
         return roomRepository.listAvailableByTime(LocalDateTime.now());
     }

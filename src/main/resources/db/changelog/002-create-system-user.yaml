@@ -1,0 +1,23 @@
+databaseChangeLog: # TODO: Liquibase custom migration (Пароль то незашифрован)
+  - changeSet:
+      id: 002-create-system-user
+      author: kefremov
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  value: 'a6d5c798-9229-4c7f-9245-dee6bdef81b6'
+              - column:
+                  name: username
+                  value: 'SystemUser'
+              - column:
+                  name: email
+                  value: 'systemuser@system.com'
+              - column:
+                  name: password
+                  value: '@dminPa$$w0rd'
+              - column:
+                  name: role
+                  value: 'ROLE_ADMIN'

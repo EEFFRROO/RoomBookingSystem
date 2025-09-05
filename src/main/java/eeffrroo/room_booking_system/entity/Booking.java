@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Getter
-public class Booking {
+public class Booking implements EntityContract {
     @Id
     private final String id = UUID.randomUUID().toString();
 
@@ -38,5 +38,12 @@ public class Booking {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+
+    @Setter
+    private String description;
+
+    @Setter
+    @Transient
+    private List<FileInfo> files;
 
 }

@@ -16,7 +16,7 @@ import java.util.UUID;
 @Entity
 @Getter
 @Table(name = "users")
-public class User implements UserDetails {
+public class User implements UserDetails, EntityContract {
     @Id
     private final String id = UUID.randomUUID().toString();
 

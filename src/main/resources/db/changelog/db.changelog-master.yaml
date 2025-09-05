@@ -1,3 +1,7 @@
 databaseChangeLog:
   - include:
       file: db/changelog/001-create-entities.yaml
+  - include:
+      file: db/changelog/002-create-system-user.yaml
+  - include:
+      file: db/changelog/003-add-description-to-booking.yaml
