@@ -1,7 +1,6 @@
 package eeffrroo.room_booking_system.exception;
 
 import eeffrroo.room_booking_system.dto.ErrorResponse;
-import org.antlr.v4.runtime.misc.Pair;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;

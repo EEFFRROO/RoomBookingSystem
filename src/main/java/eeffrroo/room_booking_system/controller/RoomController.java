@@ -92,7 +92,7 @@ public class RoomController {
                     )
             )
     })
-    @PostMapping("/{id}/calendar")
+    @GetMapping("/{id}/calendar")
     List<BookingDTO> calendar(@PathVariable String id, @RequestParam LocalDate date) {
         return bookingService.listBookedByIntervalOfRoom(id, date.atStartOfDay(), date.atStartOfDay().plusDays(1))
                 .stream()

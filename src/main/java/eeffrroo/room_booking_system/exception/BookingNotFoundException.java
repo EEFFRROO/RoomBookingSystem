@@ -5,10 +5,10 @@ import org.springframework.http.HttpStatus;
 public class BookingNotFoundException extends ApiException {
     public static String CODE = "BOOKING_NOT_FOUND";
 
-    public BookingNotFoundException(String roomId) {
+    public BookingNotFoundException(String bookingId) {
         super(
                 CODE,
-                "Booking with id '" + roomId + "' not found",
+                "Booking with id '" + bookingId + "' not found",
                 HttpStatus.NOT_FOUND
         );
     }
