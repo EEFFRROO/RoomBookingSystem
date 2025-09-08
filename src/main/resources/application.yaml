@@ -3,8 +3,30 @@ spring:
     name: Room Booking System
   main:
     allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 20MB
+      file-size-threshold: 5KB
+      location: /tmp
 
 booking:
   max-duration: 4h
   work-start: "08:00"
   work-end: "20:00"
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  api-docs:
+    path: /v3/api-docs
+    info:
+      title: Room Booking System API
+      version: 1.0.0
+      description: API для бронирования переговорных комнат
+      contact:
+        name: Поддержка
+        email: support@eeffrroo.com

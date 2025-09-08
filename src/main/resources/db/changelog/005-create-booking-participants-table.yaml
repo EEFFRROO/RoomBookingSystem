@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-booking-participants-table
+      author: kefremov
+      changes:
+        - createTable:
+            tableName: booking_participants
+            columns:
+              - column:
+                  name: booking_id
+                  type: varchar
+              - column:
+                  name: user_id
+                  type: varchar
+
+        - addForeignKeyConstraint:
+            baseTableName: booking_participants
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_booking_participants_user
+
+        - addForeignKeyConstraint:
+            baseTableName: booking_participants
+            baseColumnNames: booking_id
+            referencedTableName: booking
+            referencedColumnNames: id
+            constraintName: fk_booking_participants_booking

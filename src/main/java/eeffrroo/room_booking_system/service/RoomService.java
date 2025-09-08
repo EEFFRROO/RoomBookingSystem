@@ -7,4 +7,5 @@ import java.util.List;
 public interface RoomService {
 
     List<Room> listAvailable();
+    Room create(String name, int capacity, String location);
 }

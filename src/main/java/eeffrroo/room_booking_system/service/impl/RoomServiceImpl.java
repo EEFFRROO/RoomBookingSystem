@@ -23,4 +23,14 @@ public class RoomServiceImpl implements RoomService {
     public List<Room> listAvailable() {
         return roomRepository.listAvailableByTime(LocalDateTime.now());
     }
+
+    @Override
+    public Room create(String name, int capacity, String location) {
+        Room room = new Room();
+        room.setName(name);
+        room.setCapacity(capacity);
+        room.setLocation(location);
+
+        return roomRepository.save(room);
+    }
 }

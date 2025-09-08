@@ -6,6 +6,7 @@ import eeffrroo.room_booking_system.exception.FileSavingException;
 import eeffrroo.room_booking_system.repository.FileInfoRepository;
 import eeffrroo.room_booking_system.service.FileInfoService;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,19 +32,19 @@ public class SimpleFileInfoService implements FileInfoService {
     }
 
     @Override
-    public FileInfo save(File file, EntityContract entity) {
+    public FileInfo save(MultipartFile file, EntityContract entity) {
         try {
             Files.createDirectories(Path.of(filesDir));
             String filename = file.getName();
             String filepath = filesDir + UUID.randomUUID() + file.getName();
             Path path = Files.createFile(Path.of(filepath));
-            byte[] content = Files.readAllBytes(file.toPath());
+            byte[] content = file.getBytes();
             Files.write(path, content);
             FileInfo fileInfo = new FileInfo(
                     filename,
                     filepath,
-                    file.getTotalSpace(),
-                    Optional.ofNullable(filename.split("\\.")[1]).orElse(""),
+                    file.getSize(),
+                    file.getContentType(),
                     entity.getId(),
                     entity.getClass().getSimpleName()
             );

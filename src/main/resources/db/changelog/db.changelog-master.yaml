@@ -5,3 +5,7 @@ databaseChangeLog:
       file: db/changelog/002-create-system-user.yaml
   - include:
       file: db/changelog/003-add-description-to-booking.yaml
+  - include:
+      file: db/changelog/004-create-file-info-table.yaml
+  - include:
+      file: db/changelog/005-create-booking-participants-table.yaml

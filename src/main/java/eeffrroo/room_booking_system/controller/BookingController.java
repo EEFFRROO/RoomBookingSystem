@@ -1,19 +1,30 @@
 package eeffrroo.room_booking_system.controller;
 
-import eeffrroo.room_booking_system.dto.request.BookingDescriptionRequest;
 import eeffrroo.room_booking_system.dto.request.CreateBookingRequest;
 import eeffrroo.room_booking_system.dto.response.BookingResponse;
 import eeffrroo.room_booking_system.entity.Booking;
 import eeffrroo.room_booking_system.service.BookingService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.awt.print.Book;
+import java.util.Arrays;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/bookings")
+@Tag(
+        name = "Booking",
+        description = "Операции с бронями"
+)
 public class BookingController {
     private final BookingService bookingService;
     private final ModelMapper modelMapper;
@@ -23,6 +34,20 @@ public class BookingController {
         this.modelMapper = modelMapper;
     }
 
+    @Operation(
+            summary = "Создать бронь",
+            description = "Создание брони комнаты"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Успешная бронь комнаты",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = BookingResponse.class)
+                    )
+            )
+    })
     @PostMapping
     BookingResponse create(@RequestBody @Valid CreateBookingRequest request) {
         return toBookingResponse(
@@ -36,18 +61,49 @@ public class BookingController {
         );
     }
 
+    @Operation(
+            summary = "Отменить бронь",
+            description = "Отмена брони"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Успешно отменена бронь",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = BookingResponse.class)
+                    )
+            )
+    })
     @PreAuthorize("hasRole('ROLE_ADMIN') or #booking.user.id == authentication.principal.id")
     @PatchMapping("/{booking}/cancel")
     void cancel(@PathVariable Booking booking) {
         bookingService.cancel(booking.getId());
     }
 
-    @PostMapping("/{booking}/addDescription")
-    BookingResponse addDescription(@PathVariable Booking booking, @RequestBody BookingDescriptionRequest bookingDescriptionRequest) {
+    @Operation(
+            summary = "Добавить описание и файлы",
+            description = "Добавление описания и файлов"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Бронь успешно обновлена",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = BookingResponse.class)
+                    )
+            )
+    })
+    @PostMapping("/{id}/addDescription")
+    BookingResponse addDescription(
+            @PathVariable String id,
+            @RequestPart("description") String description,
+            @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         return toBookingResponse(bookingService.addDescriptionAndFiles(
-                booking,
-                bookingDescriptionRequest.getDescription(),
-                bookingDescriptionRequest.getFiles()
+                id,
+                description,
+                files
         ));
     }
 

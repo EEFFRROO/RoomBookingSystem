@@ -5,6 +5,7 @@ import eeffrroo.room_booking_system.entity.FileInfo;
 import eeffrroo.room_booking_system.entity.Room;
 import eeffrroo.room_booking_system.entity.User;
 import eeffrroo.room_booking_system.event.BookingCreatedEvent;
+import eeffrroo.room_booking_system.exception.BookingNotFoundException;
 import eeffrroo.room_booking_system.exception.RoomCapacityException;
 import eeffrroo.room_booking_system.exception.RoomNotFoundException;
 import eeffrroo.room_booking_system.exception.UserNotFoundException;
@@ -15,10 +16,12 @@ import eeffrroo.room_booking_system.service.BookingService;
 import eeffrroo.room_booking_system.service.FileInfoService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -82,7 +85,8 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public Booking addDescriptionAndFiles(Booking booking, String description, List<File> files) {
+    public Booking addDescriptionAndFiles(String id, String description, List<MultipartFile> files) {
+        Booking booking = bookingRepository.findById(id).orElseThrow(() -> new BookingNotFoundException(id));
         booking.setDescription(description);
         List<FileInfo> fileInfos = files.stream().map(file ->
             fileInfoService.save(file, booking)
@@ -90,5 +94,10 @@ public class BookingServiceImpl implements BookingService {
         booking.setFiles(fileInfos);
 
         return bookingRepository.save(booking);
+    }
+
+    @Override
+    public Optional<Booking> findById(String bookingId) {
+        return bookingRepository.findById(bookingId);
     }
 }
