@@ -1,0 +1,279 @@
+{
+  "info": {
+    "name": "Room Booking System API",
+    "_postman_id": "b9f2ab9a-9d9a-4df6-9a1c-1a5fa3142e2d",
+    "description": "Postman collection for Room Booking System with auth and tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign In",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.token, 'token exists').to.be.a('string').and.not.empty;",
+                  "pm.environment.set('accessToken', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signin",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "auth", "signin" ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Sign Up",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "api", "auth", "signup" ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser_{{$randomInt}}\",\n  \"password\": \"password123\",\n  \"email\": \"test_{{$randomInt}}@example.com\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.username).to.be.a('string');",
+                  "pm.environment.set('userId', json.id || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Users (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('accessToken')) {",
+                  "  pm.sendRequest({",
+                  "    url: pm.environment.get('baseUrl') + '/api/auth/signin',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ username: pm.environment.get('username'), password: pm.environment.get('password') }) }",
+                  "  }, function (err, res) {",
+                  "    if (!err) { pm.environment.set('accessToken', res.json().token); }",
+                  "  });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response is array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api","users"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rooms",
+      "item": [
+        {
+          "name": "Available Rooms",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/rooms/available", "host": ["{{baseUrl}}"], "path": ["api","rooms","available"] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Array of rooms', () => pm.expect(pm.response.json()).to.be.an('array'));",
+              "const rooms = pm.response.json(); if (rooms.length) { pm.environment.set('roomId', rooms[0].id); }"
+            ] } }
+          ]
+        },
+        {
+          "name": "Room Bookings History",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/rooms/{{roomId}}/bookings", "host": ["{{baseUrl}}"], "path": ["api","rooms","{{roomId}}","bookings"] }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Array returned', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ] } }
+          ]
+        },
+        {
+          "name": "Room Calendar by Date",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}/calendar?date={{$isoTimestamp}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","rooms","{{roomId}}","calendar"],
+              "query": [ {"key":"date","value":"{{$isoTimestamp}}"} ]
+            }
+          },
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ] } }
+          ]
+        },
+        {
+          "name": "Create Room (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.environment.get('accessToken')) {",
+                "  pm.sendRequest({ url: pm.environment.get('baseUrl') + '/api/auth/signin', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ username: pm.environment.get('username'), password: pm.environment.get('password') }) } }, function (err, res) { if (!err) { pm.environment.set('accessToken', res.json().token); } });",
+                "}"
+              ] }
+            },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json(); pm.environment.set('roomId', json.id || pm.environment.get('roomId'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ {"key":"Authorization","value":"Bearer {{accessToken}}"}, {"key":"Content-Type","value":"application/json"} ],
+            "url": { "raw": "{{baseUrl}}/api/rooms", "host": ["{{baseUrl}}"], "path": ["api","rooms"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Room {{$randomInt}}\",\n  \"capacity\": 8,\n  \"location\": \"Floor 1\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create Booking",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.environment.get('accessToken')) {",
+                "  pm.sendRequest({ url: pm.environment.get('baseUrl') + '/api/auth/signin', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ username: pm.environment.get('username'), password: pm.environment.get('password') }) } }, function (err, res) { if (!err) { pm.environment.set('accessToken', res.json().token); } });",
+                "}"
+              ] }
+            },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json(); pm.environment.set('bookingId', json.id || '');"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ {"key":"Authorization","value":"Bearer {{accessToken}}"}, {"key":"Content-Type","value":"application/json"} ],
+            "url": { "raw": "{{baseUrl}}/api/bookings", "host": ["{{baseUrl}}"], "path": ["api","bookings"] },
+            "body": { "mode": "raw", "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"userId\": \"{{userId}}\",\n  \"startDate\": \"{{$isoTimestamp}}\",\n  \"endDate\": \"{{$isoTimestamp}}\",\n  \"participantsIds\": []\n}" }
+          }
+        },
+        {
+          "name": "Cancel Booking (ADMIN)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.environment.get('accessToken')) {",
+                "  pm.sendRequest({ url: pm.environment.get('baseUrl') + '/api/auth/signin', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ username: pm.environment.get('username'), password: pm.environment.get('password') }) } }, function (err, res) { if (!err) { pm.environment.set('accessToken', res.json().token); } });",
+                "}"
+              ] }
+            },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ] } }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [ {"key":"Authorization","value":"Bearer {{accessToken}}"} ],
+            "url": { "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel", "host": ["{{baseUrl}}"], "path": ["api","bookings","{{bookingId}}","cancel"] }
+          }
+        },
+        {
+          "name": "Add Description and Files",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "if (!pm.environment.get('accessToken')) {",
+                "  pm.sendRequest({ url: pm.environment.get('baseUrl') + '/api/auth/signin', method: 'POST', header: { 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: JSON.stringify({ username: pm.environment.get('username'), password: pm.environment.get('password') }) } }, function (err, res) { if (!err) { pm.environment.set('accessToken', res.json().token); } });",
+                "}"
+              ] }
+            },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ {"key":"Authorization","value":"Bearer {{accessToken}}"} ],
+            "url": { "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/addDescription", "host": ["{{baseUrl}}"], "path": ["api","bookings","{{bookingId}}","addDescription"] },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "description", "value": "Presentation materials attached", "type": "text" },
+                { "key": "files", "src": [], "type": "file" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": { "type": "text/javascript", "exec": [
+        "// Global prerequest could be used for common setup"
+      ] }
+    }
+  ]
+}
+
